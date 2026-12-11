@@ -6544,6 +6544,13 @@ public class CameraController2 extends CameraController {
     public static List<Float> setupFocusBracketingDistances(float source, float target, int count) {
         if( ZernoHooks.evenFocusSteps() ) // Zerno: Macro mode spreads the frames evenly
             return ZernoFocusSteps.distances(source, target, count);
+        return setupFocusBracketingDistancesEngine(source, target, count);
+    }
+
+    /** Zerno: Open Camera's own spacing (bunched towards the near end), kept under its own name
+     *  so that its unit test still checks it.
+     */
+    public static List<Float> setupFocusBracketingDistancesEngine(float source, float target, int count) {
         List<Float> focus_distances = new ArrayList<>();
         float focus_distance_s = source;
         float focus_distance_e = target;

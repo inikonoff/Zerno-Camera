@@ -208,4 +208,5 @@
     <string name="zerno_night_tone_natural">Естественный</string>
     <string name="zerno_night_tone_engine">Как у движка</string>
     <string name="zerno_night_tuning_hint">Медиана сглаживает яркостные точки, но делает мелкую фактуру «масляной». Строгая склейка усредняет только хорошо совпавшие кадры: деталь сохраняется, шума остаётся больше. Естественный тон отключает перераспределение контраста после склейки. Действует со следующего ночного снимка.</string>
+    <string name="zerno_shutter_beyond_frame">Камера может сократить до %1$s</string>
 </resources>

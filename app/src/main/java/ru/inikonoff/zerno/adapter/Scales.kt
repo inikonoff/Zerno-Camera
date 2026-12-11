@@ -20,7 +20,7 @@ object Scales {
         5.0, 4.0, 3.0, 2.5, 2.0, 1.6, 1.3,
     )
     private val SHUTTER_SECONDS = doubleArrayOf(
-        1.0, 1.3, 1.6, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 13.0, 15.0, 16.0, 20.0, 25.0, 30.0, 60.0,
+        1.0, 1.3, 1.6, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 13.0, 15.0, 20.0, 25.0, 30.0, 60.0,
     )
     private val ALL_SHUTTERS: List<Long> =
         SHUTTER_FRACTIONS.map { (1e9 / it).toLong() } + SHUTTER_SECONDS.map { (it * 1e9).toLong() }

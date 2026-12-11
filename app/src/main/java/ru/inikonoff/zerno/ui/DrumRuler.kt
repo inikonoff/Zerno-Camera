@@ -57,6 +57,8 @@ fun DrumRuler(
      *  which the drum never comes to rest on.
      */
     tickSize: ((Int) -> Int)? = null,
+    /** In ticks mode: whether tick number n is drawn faint (a value the camera may not deliver). */
+    faint: ((Int) -> Boolean)? = null,
 ) {
     val itemWidth = if (ticks) 7.dp else 60.dp
     BoxWithConstraints(modifier.fillMaxWidth().height(if (ticks) 64.dp else 52.dp)) {
@@ -144,7 +146,7 @@ fun DrumRuler(
                             val x = size.width / 2f
                             val bottom = size.height - 14.dp.toPx()
                             drawLine(
-                                if (isCentre) ZernoColors.Accent else ZernoColors.OnPreview.copy(alpha = 0.75f),
+                                if (isCentre) ZernoColors.Accent else ZernoColors.OnPreview.copy(alpha = if (faint?.invoke(n) == true) 0.3f else 0.75f),
                                 Offset(x, bottom), Offset(x, bottom - length.toPx()),
                                 strokeWidth = (if (isCentre) 1.8.dp else 1.dp).toPx(), cap = StrokeCap.Round,
                             )

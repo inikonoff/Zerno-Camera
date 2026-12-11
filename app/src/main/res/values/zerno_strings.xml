@@ -209,4 +209,5 @@
     <string name="zerno_night_tone_natural">Natural</string>
     <string name="zerno_night_tone_engine">Engine</string>
     <string name="zerno_night_tuning_hint">Median smooths luminance speckles but makes fine texture look oily. Strict merge averages only frames that match closely, so detail is kept but more noise remains. Natural tone skips the engine\'s contrast redistribution after merging. Applies from the next Night photo.</string>
+    <string name="zerno_shutter_beyond_frame">The camera may shorten it to %1$s</string>
 </resources>

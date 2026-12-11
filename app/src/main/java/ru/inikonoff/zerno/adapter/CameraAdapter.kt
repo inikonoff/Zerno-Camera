@@ -216,8 +216,12 @@ class CameraAdapter(private val activity: MainActivity) {
     private var maxFrameCameraId = -1
     private var maxFrameDuration = 0L
 
-    /** Limit the shutter calculated in ISO priority to the reported frame duration. */
-    private fun maxAutoShutter(preview: Preview): Long {
+    /** The longest exposure that fits into the longest frame the camera reports. Some firmware
+     *  claims exposures longer than its longest frame (e.g. 32 s, but frames of at most 0.27 s)
+     *  and cuts such exposures short. The automatic choices (ISO priority, and the ISO picked in
+     *  shutter priority) stay within this limit; the manual scale still offers the full range.
+     */
+    private fun frameLimitedShutter(preview: Preview): Long {
         if (maxFrameCameraId != preview.cameraId) {
             maxFrameCameraId = preview.cameraId
             maxFrameDuration = try {
@@ -286,6 +290,7 @@ class CameraAdapter(private val activity: MainActivity) {
             manualExposure = manualExposure,
             isoValues = if (manualExposure) Scales.isoValues(preview.minimumISO, preview.maximumISO) else emptyList(),
             shutterValues = if (manualExposure) Scales.shutterValues(preview.minimumExposureTime, preview.maximumExposureTime) else emptyList(),
+            shutterFrameLimit = if (manualExposure) frameLimitedShutter(preview).takeIf { it < preview.maximumExposureTime } ?: 0L else 0L,
             evMin = if (preview.supportsExposures()) preview.minimumExposure else 0,
             evMax = if (preview.supportsExposures()) preview.maximumExposure else 0,
             evStep = preview.exposureStep,
@@ -1130,11 +1135,13 @@ class CameraAdapter(private val activity: MainActivity) {
         when (mode) {
             ExposureMode.ISO_PRIORITY -> if (priorityIso > 0) {
                 computedIso = priorityIso
-                computedShutter = (exposure / priorityIso).toLong().coerceIn(preview.minimumExposureTime, maxAutoShutter(preview))
+                computedShutter = (exposure / priorityIso).toLong().coerceIn(preview.minimumExposureTime, frameLimitedShutter(preview))
             }
             ExposureMode.SHUTTER_PRIORITY -> if (priorityShutter > 0L) {
                 computedShutter = priorityShutter
-                computedIso = (exposure / priorityShutter).roundToInt().coerceIn(preview.minimumISO, preview.maximumISO)
+                // if the firmware will cut the exposure to its frame limit, expose for what it really gives
+                val effective = minOf(priorityShutter, frameLimitedShutter(preview))
+                computedIso = (exposure / effective).roundToInt().coerceIn(preview.minimumISO, preview.maximumISO)
             }
             else -> {}
         }

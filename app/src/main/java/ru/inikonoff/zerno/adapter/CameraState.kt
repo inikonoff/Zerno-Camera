@@ -110,6 +110,9 @@ data class Capabilities(
     val manualExposure: Boolean = false,
     val isoValues: List<Int> = emptyList(),
     val shutterValues: List<Long> = emptyList(), // exposure times in nanoseconds, shortest first
+    /** The longest exposure the camera can fit into a frame, if it is shorter than the longest
+     *  exposure it claims (0 otherwise). Longer exposures may be cut short by the firmware. */
+    val shutterFrameLimit: Long = 0L,
     val evMin: Int = 0,
     val evMax: Int = 0,
     val evStep: Float = 0f,

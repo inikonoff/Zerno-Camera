@@ -149,14 +149,25 @@ fun ProPanel(
                 tickOffset = FIRST_TICK,
                 tickSize = { n -> if (isFullStop(caps.isoValues[n] / 100.0)) 2 else 0 },
             )
-            ProParam.S -> DrumRuler(
-                labels = listOf(autoShort) + AUTO_GAP + caps.shutterValues.map { "" },
-                selectedIndex = if (pro.shutterAuto) 0 else FIRST_TICK + Scales.nearestLogIndex(caps.shutterValues, pro.shutterNs),
-                onSelect = { adapter.setShutter(if (it < FIRST_TICK) null else caps.shutterValues[it - FIRST_TICK]) },
-                ticks = true,
-                tickOffset = FIRST_TICK,
-                tickSize = { n -> if (isFullStop(caps.shutterValues[n] / 1e9)) 2 else 0 },
-            )
+            ProParam.S -> Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                val limit = caps.shutterFrameLimit
+                DrumRuler(
+                    labels = listOf(autoShort) + AUTO_GAP + caps.shutterValues.map { "" },
+                    selectedIndex = if (pro.shutterAuto) 0 else FIRST_TICK + Scales.nearestLogIndex(caps.shutterValues, pro.shutterNs),
+                    onSelect = { adapter.setShutter(if (it < FIRST_TICK) null else caps.shutterValues[it - FIRST_TICK]) },
+                    ticks = true,
+                    tickOffset = FIRST_TICK,
+                    tickSize = { n -> if (isFullStop(caps.shutterValues[n] / 1e9)) 2 else 0 },
+                    faint = { n -> limit > 0L && caps.shutterValues[n] > limit },
+                )
+                // past the frame limit the firmware may shorten the exposure: say so, honestly
+                if (limit > 0L && !pro.shutterAuto && pro.shutterNs > limit) {
+                    Label(
+                        stringResource(R.string.zerno_shutter_beyond_frame, Scales.formatShutter(limit)),
+                        color = ZernoColors.Dim, size = 11.sp,
+                    )
+                }
+            }
             ProParam.EV -> if (pro.evLocked) {
                 Box(Modifier.fillMaxWidth().height(52.dp), contentAlignment = Alignment.Center) {
                     Label(stringResource(R.string.zerno_ev_locked), color = ZernoColors.Dim, size = 12.sp)

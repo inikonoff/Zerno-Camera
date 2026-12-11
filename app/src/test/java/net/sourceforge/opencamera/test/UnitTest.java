@@ -814,7 +814,16 @@ public class UnitTest {
     public void testFocusBracketingDistances() {
         Log.d(TAG, "testFocusBracketingDistances");
 
-        List<Float> focus_distances = CameraController2.setupFocusBracketingDistances(1.0f/0.1f, 1.0f/10.0f, 5);
+        // Zerno: with the Zerno interface the frames are spread evenly in dioptres (ZernoFocusStepsTest);
+        // below, Open Camera's own spacing is checked
+        List<Float> even = CameraController2.setupFocusBracketingDistances(1.0f/0.1f, 1.0f/10.0f, 5);
+        assertEquals(5, even.size());
+        assertEquals(1.0f/0.1f, even.get(0), 1.0e-5);
+        assertEquals((1.0f/0.1f + 1.0f/10.0f)/2.0f, even.get(2), 1.0e-5);
+        assertEquals(1.0f/10.0f, even.get(4), 1.0e-5);
+
+
+        List<Float> focus_distances = CameraController2.setupFocusBracketingDistancesEngine(1.0f/0.1f, 1.0f/10.0f, 5);
         for(int i=0;i<focus_distances.size();i++)
             Log.d(TAG, i + ": " + focus_distances.get(i));
         assertEquals(5, focus_distances.size());
@@ -829,7 +838,7 @@ public class UnitTest {
         assertEquals(1.0f/(0.569323f*(10.0f-0.1f) + 0.1f), focus_distances.get(3), 1.0e-5);
         assertEquals(1.0f/10.0f, focus_distances.get(4), 1.0e-5);
 
-        focus_distances = CameraController2.setupFocusBracketingDistances(1.0f/10.0f, 1.0f/0.1f, 5);
+        focus_distances = CameraController2.setupFocusBracketingDistancesEngine(1.0f/10.0f, 1.0f/0.1f, 5);
         for(int i=0;i<focus_distances.size();i++)
             Log.d(TAG, i + ": " + focus_distances.get(i));
         assertEquals(5, focus_distances.size());
@@ -845,7 +854,7 @@ public class UnitTest {
         assertEquals(1.0f/(0.569323f*(10.0f-0.1f) + 0.1f), focus_distances.get(1), 1.0e-5);
         assertEquals(1.0f/10.0f, focus_distances.get(0), 1.0e-5);
 
-        focus_distances = CameraController2.setupFocusBracketingDistances(1.0f/0.1f, 1.0f/15.0f, 3);
+        focus_distances = CameraController2.setupFocusBracketingDistancesEngine(1.0f/0.1f, 1.0f/15.0f, 3);
         for(int i=0;i<focus_distances.size();i++)
             Log.d(TAG, i + ": " + focus_distances.get(i));
         assertEquals(3, focus_distances.size());
@@ -856,7 +865,7 @@ public class UnitTest {
         assertEquals(1.0f/(0.369070f*(10.0f-0.1f) + 0.1f), focus_distances.get(1), 1.0e-5); // we clamp distances to a max of 10m when averaging
         assertEquals(1.0f/15.0f, focus_distances.get(2), 1.0e-5);
 
-        focus_distances = CameraController2.setupFocusBracketingDistances(1.0f/15.0f, 1.0f/0.1f, 3);
+        focus_distances = CameraController2.setupFocusBracketingDistancesEngine(1.0f/15.0f, 1.0f/0.1f, 3);
         for(int i=0;i<focus_distances.size();i++)
             Log.d(TAG, i + ": " + focus_distances.get(i));
         assertEquals(3, focus_distances.size());
@@ -868,7 +877,7 @@ public class UnitTest {
         assertEquals(1.0f/(0.369070f*(10.0f-0.1f) + 0.1f), focus_distances.get(1), 1.0e-5); // we clamp distances to a max of 10m when averaging
         assertEquals(1.0f/15.0f, focus_distances.get(0), 1.0e-5);
 
-        focus_distances = CameraController2.setupFocusBracketingDistances(1.0f/0.1f, 1.0f/0.2f, 3);
+        focus_distances = CameraController2.setupFocusBracketingDistancesEngine(1.0f/0.1f, 1.0f/0.2f, 3);
         for(int i=0;i<focus_distances.size();i++)
             Log.d(TAG, i + ": " + focus_distances.get(i));
         assertEquals(3, focus_distances.size());
@@ -877,7 +886,7 @@ public class UnitTest {
         assertEquals(1.0f/(0.369070f*(0.2f-0.1f) + 0.1f), focus_distances.get(1), 1.0e-5);
         assertEquals(1.0f/0.2f, focus_distances.get(2), 1.0e-5);
 
-        focus_distances = CameraController2.setupFocusBracketingDistances(1.0f/0.2f, 1.0f/0.1f, 3);
+        focus_distances = CameraController2.setupFocusBracketingDistancesEngine(1.0f/0.2f, 1.0f/0.1f, 3);
         for(int i=0;i<focus_distances.size();i++)
             Log.d(TAG, i + ": " + focus_distances.get(i));
         assertEquals(3, focus_distances.size());
