@@ -243,7 +243,7 @@ class MediaRepository(private val context: Context, folderPath: String) {
 
     /** Export from the source JPEG at full size. Copy its orientation tag with the sensor data. */
     @Suppress("DEPRECATION")
-    internal fun saveFilmCopy(item: MediaItem, profile: FilmProfile, strength: Int): Boolean {
+    internal fun saveFilmCopy(item: MediaItem, profile: FilmProfile, adjustments: FilmAdjustments): Boolean {
         if (!canApplyFilm(item)) return false
         val name = "${item.name.substringBeforeLast('.')}_film_${UUID.randomUUID().toString().take(8)}.jpg"
         var pending: Uri? = null
@@ -261,7 +261,7 @@ class MediaRepository(private val context: Context, folderPath: String) {
             val file = try {
                 val jpeg = File.createTempFile("zerno-film-", ".jpg", context.cacheDir)
                 staged = jpeg
-                profile.apply(bitmap, strength)
+                profile.apply(bitmap, adjustments)
                 jpeg.outputStream().use { if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it)) throw IOException() }
                 jpeg
             } finally {

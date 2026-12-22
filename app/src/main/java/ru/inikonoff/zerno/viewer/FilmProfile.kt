@@ -4,6 +4,21 @@ import android.graphics.Bitmap
 import net.sourceforge.opencamera.R
 import kotlin.math.roundToInt
 
+internal enum class MonoFilter(val label: Int, val red: Float, val green: Float) {
+    NEUTRAL(R.string.zerno_film_filter_neutral, 0f, 0f),
+    YELLOW(R.string.zerno_film_filter_yellow, 0.42f, 0.52f),
+    RED(R.string.zerno_film_filter_red, 0.76f, 0.22f),
+    GREEN(R.string.zerno_film_filter_green, 0.14f, 0.80f),
+}
+
+internal data class FilmAdjustments(
+    val strength: Int = 100,
+    val matte: Int = 0,
+    val highlights: Int = 0,
+    val grain: Int = 0,
+    val monoFilter: MonoFilter = MonoFilter.NEUTRAL,
+)
+
 internal enum class FilmProfile(
     val label: Int,
     private val saturation: Float,
@@ -38,20 +53,33 @@ internal enum class FilmProfile(
     val isMonochrome: Boolean get() = saturation == 0f
 
     /** Apply the same transform at preview and export resolution, with one row of scratch space. */
-    fun apply(bitmap: Bitmap, strength: Int) {
-        val mix = strength.coerceIn(0, 100) / 100f
+    fun apply(bitmap: Bitmap, adjustments: FilmAdjustments) {
+        val mix = adjustments.strength.coerceIn(0, 100) / 100f
         if (mix == 0f) return
 
+        val matteLift = (20f / 255f - shadowLift).coerceAtLeast(0f) * adjustments.matte / 100f
+        val highlightRollOff = highlightSoftness + 0.10f * adjustments.highlights / 100f
+        val grainAmount = if (adjustments.grain < 0) {
+            grain * (1f + adjustments.grain / 100f)
+        } else {
+            grain + (16f - grain) * adjustments.grain / 100f
+        }
+        val filter = adjustments.monoFilter.takeIf { isMonochrome && it != MonoFilter.NEUTRAL }
+        val redWeight = filter?.red ?: monoRed
+        val greenWeight = filter?.green ?: monoGreen
+        val blueWeight = 1f - redWeight - greenWeight
         val curve = FloatArray(256) { value ->
             val x = value / 255f
             val midtoneWeight = 4f * x * (1f - x)
-            (x + (contrast - 1f) * (x - 0.5f) * midtoneWeight +
-                shadowLift * (1f - x) * (1f - x) - highlightSoftness * x * x * x * x) * 255f
+            val tone = x + (contrast - 1f) * (x - 0.5f) * midtoneWeight +
+                shadowLift * (1f - x) * (1f - x) - highlightRollOff * x * x * x * x
+            // Remap the preset's output toe so even a steep preset keeps its tone ordering.
+            val toe = ((0.35f - tone) / (0.35f - shadowLift)).coerceIn(0f, 1f)
+            (tone + matteLift * toe * toe) * 255f
         }
         val glow = if (haloStrength > 0f) HighlightGlow(bitmap) else null
         // Use a fixed reference scale so the grain keeps roughly the same size in the preview and export.
         val grainScale = 1100f / maxOf(bitmap.width, bitmap.height)
-        val monoBlue = 1f - monoRed - monoGreen
         val row = IntArray(bitmap.width)
         for (y in 0 until bitmap.height) {
             bitmap.getPixels(row, 0, row.size, 0, y, row.size, 1)
@@ -60,10 +88,10 @@ internal enum class FilmProfile(
                 val red = (pixel shr 16) and 255
                 val green = (pixel shr 8) and 255
                 val blue = pixel and 255
-                val luminance = monoRed * red + monoGreen * green + monoBlue * blue
+                val luminance = redWeight * red + greenWeight * green + blueWeight * blue
                 val level = luminance / 255f
-                val texture = if (grain > 0f) {
-                    grain * grainNoise((x * grainScale).toInt(), (y * grainScale).toInt()) *
+                val texture = if (grainAmount > 0f) {
+                    grainAmount * grainNoise((x * grainScale).toInt(), (y * grainScale).toInt()) *
                         (0.25f + 3f * level * (1f - level))
                 } else 0f
                 val tone = curve[luminance.roundToInt().coerceIn(0, 255)] + texture

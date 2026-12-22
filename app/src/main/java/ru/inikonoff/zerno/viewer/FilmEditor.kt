@@ -23,11 +23,11 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +43,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.sourceforge.opencamera.R
@@ -56,7 +57,7 @@ internal fun FilmEditor(
 ) {
     var profile by remember { mutableStateOf(FilmProfile.SOFT_LIGHT) }
     var showMonochrome by remember { mutableStateOf(false) }
-    var strength by remember { mutableIntStateOf(100) }
+    var adjustments by remember { mutableStateOf(FilmAdjustments()) }
     var comparing by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
     var saveFailed by remember { mutableStateOf(false) }
@@ -66,13 +67,14 @@ internal fun FilmEditor(
         value = withContext(Dispatchers.IO) { repository.loadBitmap(item, 800) }
         loading = false
     }
-    val preview by produceState<Bitmap?>(null, source, profile, strength) {
+    val preview by produceState<Bitmap?>(null, source, profile, adjustments) {
         val original = source ?: return@produceState
         val selected = profile
-        val amount = strength
+        val settings = adjustments
+        delay(40)
         value = withContext(Dispatchers.Default) {
             try {
-                original.copy(Bitmap.Config.ARGB_8888, true)?.also { selected.apply(it, amount) }
+                original.copy(Bitmap.Config.ARGB_8888, true)?.also { selected.apply(it, settings) }
             } catch (e: OutOfMemoryError) {
                 null
             }
@@ -135,28 +137,34 @@ internal fun FilmEditor(
                     if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
-            val strengthLabel = stringResource(R.string.zerno_film_strength, strength)
-            BasicText(strengthLabel, style = TextStyle(color = Color.White, fontSize = 13.sp))
-            AndroidView(
-                factory = { context ->
-                    SeekBar(context).apply {
-                        max = 100
-                        setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                            override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
-                                if (fromUser) strength = value
+            FilmSlider(R.string.zerno_film_strength, adjustments.strength, 0, !saving) {
+                adjustments = adjustments.copy(strength = it)
+            }
+            FilmSlider(R.string.zerno_film_matte, adjustments.matte, 0, !saving) {
+                adjustments = adjustments.copy(matte = it)
+            }
+            FilmSlider(R.string.zerno_film_highlights, adjustments.highlights, 0, !saving) {
+                adjustments = adjustments.copy(highlights = it)
+            }
+            FilmSlider(R.string.zerno_film_grain, adjustments.grain, -100, !saving) {
+                adjustments = adjustments.copy(grain = it)
+            }
+            if (profile.isMonochrome) {
+                BasicText(stringResource(R.string.zerno_film_mono_filter), style = TextStyle(color = Color.White, fontSize = 13.sp))
+                MonoFilter.entries.chunked(2).forEach { pair ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        pair.forEach { filter ->
+                            TextButton(
+                                stringResource(filter.label), filter == adjustments.monoFilter, Modifier.weight(1f),
+                            ) {
+                                if (!saving) adjustments = adjustments.copy(monoFilter = filter)
                             }
-                            override fun onStartTrackingTouch(bar: SeekBar) {}
-                            override fun onStopTrackingTouch(bar: SeekBar) {}
-                        })
+                        }
                     }
-                },
-                modifier = Modifier.fillMaxWidth(),
-                update = {
-                    it.progress = strength
-                    it.isEnabled = !saving
-                    it.contentDescription = strengthLabel
-                },
-            )
+                }
+            }
+        }
+        val export: @Composable () -> Unit = {
             if (saveFailed) {
                 BasicText(stringResource(R.string.zerno_film_failed), style = TextStyle(color = Color.White))
             }
@@ -167,11 +175,11 @@ internal fun FilmEditor(
             ) {
                 if (source != null && !saving) {
                     val selected = profile
-                    val amount = strength
+                    val settings = adjustments
                     saving = true
                     saveFailed = false
                     scope.launch {
-                        val saved = withContext(Dispatchers.IO) { repository.saveFilmCopy(item, selected, amount) }
+                        val saved = withContext(Dispatchers.IO) { repository.saveFilmCopy(item, selected, settings) }
                         saving = false
                         if (saved) onSaved() else saveFailed = true
                     }
@@ -196,10 +204,13 @@ internal fun FilmEditor(
                 if (landscape) {
                     Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Box(Modifier.weight(1f)) { photo() }
-                        Column(
-                            Modifier.weight(1f).verticalScroll(rememberScrollState()),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) { controls() }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Column(
+                                Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) { controls() }
+                            export()
+                        }
                     }
                 } else {
                     Box(Modifier.weight(1f).fillMaxWidth()) { photo() }
@@ -207,8 +218,37 @@ internal fun FilmEditor(
                         Modifier.heightIn(max = controlsMaxHeight).verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) { controls() }
+                    export()
                 }
             }
         }
     }
+}
+
+
+@Composable
+private fun FilmSlider(labelId: Int, value: Int, minimum: Int, enabled: Boolean, onChange: (Int) -> Unit) {
+    val label = stringResource(labelId, value)
+    val change by rememberUpdatedState(onChange)
+    BasicText(label, style = TextStyle(color = Color.White, fontSize = 13.sp))
+    AndroidView(
+        factory = { context ->
+            SeekBar(context).apply {
+                max = 100 - minimum
+                setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                    override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
+                        if (fromUser) change(progress + minimum)
+                    }
+                    override fun onStartTrackingTouch(bar: SeekBar) {}
+                    override fun onStopTrackingTouch(bar: SeekBar) {}
+                })
+            }
+        },
+        modifier = Modifier.fillMaxWidth(),
+        update = {
+            it.progress = value - minimum
+            it.isEnabled = enabled
+            it.contentDescription = label
+        },
+    )
 }

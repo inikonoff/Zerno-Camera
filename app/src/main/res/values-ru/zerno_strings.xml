@@ -232,4 +232,12 @@
     <string name="zerno_film_amber_dusk">Янтарный закат</string>
     <string name="zerno_film_soft_mono">Мягкий Ч/Б</string>
     <string name="zerno_film_deep_mono">Контрастный Ч/Б</string>
+    <string name="zerno_film_matte">Matte %1$d%%</string>
+    <string name="zerno_film_highlights">Мягкость светов %1$d%%</string>
+    <string name="zerno_film_grain">Поправка зерна %1$+d%%</string>
+    <string name="zerno_film_mono_filter">Цветовой фильтр</string>
+    <string name="zerno_film_filter_neutral">Нейтральный</string>
+    <string name="zerno_film_filter_yellow">Жёлтый</string>
+    <string name="zerno_film_filter_red">Красный</string>
+    <string name="zerno_film_filter_green">Зелёный</string>
 </resources>
