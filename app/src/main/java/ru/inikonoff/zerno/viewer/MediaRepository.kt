@@ -15,6 +15,8 @@ import android.os.Environment
 import android.provider.MediaStore
 import androidx.exifinterface.media.ExifInterface
 import java.io.File
+import java.io.IOException
+import java.util.UUID
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -40,6 +42,14 @@ data class MediaItem(
 
 private fun List<MediaItem>.withCompanions(): List<MediaItem> =
     flatMap { item -> listOf(item) + item.companions + item.series.flatMap { listOf(it) + it.companions } }
+
+private val FILM_EXIF_TAGS = listOf(
+    ExifInterface.TAG_ORIENTATION, ExifInterface.TAG_MAKE, ExifInterface.TAG_MODEL,
+    ExifInterface.TAG_DATETIME_ORIGINAL, ExifInterface.TAG_SUBSEC_TIME_ORIGINAL,
+    ExifInterface.TAG_OFFSET_TIME_ORIGINAL, ExifInterface.TAG_EXPOSURE_TIME,
+    ExifInterface.TAG_PHOTOGRAPHIC_SENSITIVITY, ExifInterface.TAG_F_NUMBER,
+    ExifInterface.TAG_FOCAL_LENGTH, ExifInterface.TAG_EXPOSURE_BIAS_VALUE, ExifInterface.TAG_FLASH,
+)
 
 private val SERIES_NAME = Regex("^(.+)_(\\d{1,3})(\\.[^.]+)$")
 
@@ -224,6 +234,79 @@ class MediaRepository(private val context: Context, folderPath: String) {
             null
         } catch (e: OutOfMemoryError) {
             null
+        }
+    }
+
+    internal fun canApplyFilm(item: MediaItem): Boolean =
+        item.series.isEmpty() && (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || relativePath != null) &&
+            item.name.substringAfterLast('.').lowercase(Locale.ROOT) in listOf("jpg", "jpeg")
+
+    /** Export from the source JPEG at full size. Copy its orientation tag with the sensor data. */
+    @Suppress("DEPRECATION")
+    internal fun saveFilmCopy(item: MediaItem, profile: FilmProfile, strength: Int): Boolean {
+        if (!canApplyFilm(item)) return false
+        val name = "${item.name.substringBeforeLast('.')}_film_${UUID.randomUUID().toString().take(8)}.jpg"
+        var pending: Uri? = null
+        var staged: File? = null
+        try {
+            val options = BitmapFactory.Options().apply {
+                inMutable = true
+                inPreferredConfig = Bitmap.Config.ARGB_8888
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    inPreferredColorSpace = android.graphics.ColorSpace.get(android.graphics.ColorSpace.Named.SRGB)
+                }
+            }
+            val bitmap = resolver.openInputStream(item.uri)?.use { BitmapFactory.decodeStream(it, null, options) }
+                ?: return false
+            val file = try {
+                val jpeg = File.createTempFile("zerno-film-", ".jpg", context.cacheDir)
+                staged = jpeg
+                profile.apply(bitmap, strength)
+                jpeg.outputStream().use { if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it)) throw IOException() }
+                jpeg
+            } finally {
+                bitmap.recycle()
+            }
+
+            val targetExif = ExifInterface(file.absolutePath)
+            resolver.openInputStream(item.uri)?.use {
+                val sourceExif = ExifInterface(it)
+                for (tag in FILM_EXIF_TAGS) {
+                    sourceExif.getAttribute(tag)?.let { value -> targetExif.setAttribute(tag, value) }
+                }
+            }
+            targetExif.saveAttributes()
+
+            val modern = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+            val values = ContentValues().apply {
+                put(MediaStore.Images.Media.DISPLAY_NAME, name)
+                put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                put(MediaStore.Images.Media.DATE_TAKEN, item.dateMs)
+                if (modern) {
+                    put(MediaStore.Images.Media.RELATIVE_PATH, relativePath)
+                    put(MediaStore.Images.Media.IS_PENDING, 1)
+                } else {
+                    put(MediaStore.Images.Media.DATA, File(folder, name).absolutePath)
+                }
+            }
+            val destination = if (modern) MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY) else collection
+            val uri = resolver.insert(destination, values) ?: return false
+            pending = uri
+            val output = resolver.openOutputStream(uri) ?: return false
+            output.use { stream -> file.inputStream().use { it.copyTo(stream) } }
+            if (modern) {
+                val published = ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }
+                if (resolver.update(uri, published, null, null) != 1) return false
+            }
+            pending = null
+            return true
+        } catch (e: Exception) {
+            return false
+        } catch (e: OutOfMemoryError) {
+            return false
+        } finally {
+            staged?.delete()
+            pending?.let { runCatching { resolver.delete(it, null, null) } }
         }
     }
 

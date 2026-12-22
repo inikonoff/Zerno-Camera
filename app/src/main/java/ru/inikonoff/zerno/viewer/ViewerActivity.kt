@@ -84,6 +84,10 @@ class ViewerActivity : ComponentActivity() {
                     change(restore, optimistic = false) { repository.setTrashed(it, false) }
                 },
                 onUndoExpired = { undoable = emptyList() },
+                onFilmSaved = {
+                    reload()
+                    Toast.makeText(this@ViewerActivity, R.string.zerno_film_saved, Toast.LENGTH_SHORT).show()
+                },
             )
         }
     }

@@ -210,4 +210,18 @@
     <string name="zerno_night_tone_engine">Engine</string>
     <string name="zerno_night_tuning_hint">Median smooths luminance speckles but makes fine texture look oily. Strict merge averages only frames that match closely, so detail is kept but more noise remains. Natural tone skips the engine\'s contrast redistribution after merging. Applies from the next Night photo.</string>
     <string name="zerno_shutter_beyond_frame">The camera may shorten it to %1$s</string>
+    <string name="zerno_film">Film</string>
+    <string name="zerno_film_soft_light">Soft light</string>
+    <string name="zerno_film_warm_day">Warm day</string>
+    <string name="zerno_film_overcast">Overcast</string>
+    <string name="zerno_film_silver">Silver</string>
+    <string name="zerno_film_loading">Opening photo…</string>
+    <string name="zerno_film_original">Original</string>
+    <string name="zerno_film_compare">Hold the photo to see the original</string>
+    <string name="zerno_film_strength">Strength %1$d%%</string>
+    <string name="zerno_film_save">Save a copy</string>
+    <string name="zerno_film_saving">Saving…</string>
+    <string name="zerno_film_failed">Could not save the copy</string>
+    <string name="zerno_film_saved">Copy saved</string>
+    <string name="zerno_film_open_failed">Could not open the photo</string>
 </resources>

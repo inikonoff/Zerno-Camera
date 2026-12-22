@@ -110,8 +110,10 @@ fun ViewerScreen(
     onEmptyTrash: () -> Unit,
     onUndo: () -> Unit,
     onUndoExpired: () -> Unit,
+    onFilmSaved: () -> Unit,
 ) {
     var chrome by remember { mutableStateOf(true) }
+    var filmItem by remember { mutableStateOf<MediaItem?>(null) }
     var info by remember { mutableStateOf(false) }
     var zoomed by remember { mutableStateOf(false) }
     /** Series shown frame by frame (by the id of their first frame); the others are one photo. */
@@ -219,6 +221,9 @@ fun ViewerScreen(
                     stringResource(R.string.zerno_series_show, current.series.size + 1), primary = true,
                 ) { expanded = expanded + current.id }
             }
+            if (!trashMode && current != null && chrome && repository.canApplyFilm(current)) {
+                TextButton(stringResource(R.string.zerno_film), primary = false) { filmItem = current }
+            }
             if (trashMode && current != null && chrome) {
                 // three equal buttons across the width, so that they always fit
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -226,6 +231,13 @@ fun ViewerScreen(
                     TextButton(stringResource(R.string.zerno_trash_delete_short), primary = false, Modifier.weight(1f)) { confirm = Confirm.Delete(current) }
                     TextButton(stringResource(R.string.zerno_trash_empty), primary = false, Modifier.weight(1f)) { confirm = Confirm.EmptyTrash }
                 }
+            }
+        }
+
+        filmItem?.let { source ->
+            FilmEditor(source, repository, onDismiss = { filmItem = null }) {
+                filmItem = null
+                onFilmSaved()
             }
         }
 
@@ -490,7 +502,7 @@ private fun BarButton(icon: ZernoIcon, description: String, tint: Color, modifie
 }
 
 @Composable
-private fun TextButton(text: String, primary: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun TextButton(text: String, primary: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
         modifier
             .clip(RoundedCornerShape(50))
