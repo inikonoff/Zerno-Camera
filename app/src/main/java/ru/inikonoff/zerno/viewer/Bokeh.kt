@@ -64,7 +64,7 @@ internal object Bokeh {
             range(8, center, left, right, top, bottom, upperLeft, upperRight, lowerLeft, lowerRight),
             range(0, center, left, right, top, bottom, upperLeft, upperRight, lowerLeft, lowerRight),
         )
-        if (range <= 1) return center
+        if (range <= 1 || (range >= 36 && detail <= 1)) return center
         val edge = if (detail < 4) 0f else (detail.toFloat() / range - 0.22f) / 0.43f
         val mix = strength * (1f - edge.coerceIn(0f, 1f))
         if (mix <= 0f) return center
