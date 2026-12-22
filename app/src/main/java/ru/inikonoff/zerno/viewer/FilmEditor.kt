@@ -146,6 +146,9 @@ internal fun FilmEditor(
             FilmSlider(R.string.zerno_film_highlights, adjustments.highlights, 0, !saving) {
                 adjustments = adjustments.copy(highlights = it)
             }
+            FilmSlider(R.string.zerno_film_bokeh, adjustments.bokeh, 0, !saving) {
+                adjustments = adjustments.copy(bokeh = it)
+            }
             FilmSlider(R.string.zerno_film_grain, adjustments.grain, -100, !saving) {
                 adjustments = adjustments.copy(grain = it)
             }

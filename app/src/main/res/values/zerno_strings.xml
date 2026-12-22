@@ -241,4 +241,5 @@
     <string name="zerno_film_filter_yellow">Yellow</string>
     <string name="zerno_film_filter_red">Red</string>
     <string name="zerno_film_filter_green">Green</string>
+    <string name="zerno_film_bokeh">Bokeh %1$d%%</string>
 </resources>

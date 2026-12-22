@@ -240,4 +240,5 @@
     <string name="zerno_film_filter_yellow">Жёлтый</string>
     <string name="zerno_film_filter_red">Красный</string>
     <string name="zerno_film_filter_green">Зелёный</string>
+    <string name="zerno_film_bokeh">Боке %1$d%%</string>
 </resources>

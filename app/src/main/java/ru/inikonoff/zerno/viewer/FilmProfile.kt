@@ -14,6 +14,7 @@ internal enum class MonoFilter(val label: Int, val red: Float, val green: Float)
 internal data class FilmAdjustments(
     val strength: Int = 100,
     val matte: Int = 0,
+    val bokeh: Int = 0,
     val highlights: Int = 0,
     val grain: Int = 0,
     val monoFilter: MonoFilter = MonoFilter.NEUTRAL,
@@ -54,6 +55,7 @@ internal enum class FilmProfile(
 
     /** Apply the same transform at preview and export resolution, with one row of scratch space. */
     fun apply(bitmap: Bitmap, adjustments: FilmAdjustments) {
+        Bokeh.apply(bitmap, adjustments.bokeh)
         val mix = adjustments.strength.coerceIn(0, 100) / 100f
         if (mix == 0f) return
 
