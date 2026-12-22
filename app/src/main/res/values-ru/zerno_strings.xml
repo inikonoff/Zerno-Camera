@@ -213,6 +213,8 @@
     <string name="zerno_film_soft_light">Мягкий свет</string>
     <string name="zerno_film_warm_day">Тёплый день</string>
     <string name="zerno_film_overcast">Пасмурный день</string>
+    <string name="zerno_film_bright_slide">Яркий слайд</string>
+    <string name="zerno_film_night_light">Ночной свет</string>
     <string name="zerno_film_silver">Серебро</string>
     <string name="zerno_film_loading">Открываем снимок…</string>
     <string name="zerno_film_original">Исходник</string>

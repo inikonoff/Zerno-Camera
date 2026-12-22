@@ -214,6 +214,8 @@
     <string name="zerno_film_soft_light">Soft light</string>
     <string name="zerno_film_warm_day">Warm day</string>
     <string name="zerno_film_overcast">Overcast</string>
+    <string name="zerno_film_bright_slide">Bright slide</string>
+    <string name="zerno_film_night_light">Night light</string>
     <string name="zerno_film_silver">Silver</string>
     <string name="zerno_film_loading">Opening photo…</string>
     <string name="zerno_film_original">Original</string>
