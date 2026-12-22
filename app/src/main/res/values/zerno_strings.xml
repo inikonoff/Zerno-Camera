@@ -226,4 +226,11 @@
     <string name="zerno_film_failed">Could not save the copy</string>
     <string name="zerno_film_saved">Copy saved</string>
     <string name="zerno_film_open_failed">Could not open the photo</string>
+    <string name="zerno_film_color">Colour</string>
+    <string name="zerno_film_monochrome">Black and white</string>
+    <string name="zerno_film_coast">Coast</string>
+    <string name="zerno_film_dusty_sun">Dusty sun</string>
+    <string name="zerno_film_amber_dusk">Amber dusk</string>
+    <string name="zerno_film_soft_mono">Soft monochrome</string>
+    <string name="zerno_film_deep_mono">Deep monochrome</string>
 </resources>

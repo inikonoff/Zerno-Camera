@@ -225,4 +225,11 @@
     <string name="zerno_film_failed">Не удалось сохранить копию</string>
     <string name="zerno_film_saved">Копия сохранена</string>
     <string name="zerno_film_open_failed">Не удалось открыть снимок</string>
+    <string name="zerno_film_color">Цвет</string>
+    <string name="zerno_film_monochrome">Чёрно-белые</string>
+    <string name="zerno_film_coast">Побережье</string>
+    <string name="zerno_film_dusty_sun">Пыльное солнце</string>
+    <string name="zerno_film_amber_dusk">Янтарный закат</string>
+    <string name="zerno_film_soft_mono">Мягкий Ч/Б</string>
+    <string name="zerno_film_deep_mono">Контрастный Ч/Б</string>
 </resources>

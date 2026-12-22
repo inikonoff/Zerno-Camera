@@ -107,9 +107,9 @@ fun ShutterRow(
         SideButton(
             visible = state.caps.focusModes.isNotEmpty(),
             description = stringResource(R.string.zerno_focus),
-            active = focusOpen || state.focusMode != Focus.CONTINUOUS,
+            active = focusOpen || state.focusMode != Focus.AUTO,
             onClick = onFocus,
-            onDoubleClick = { adapter.setFocusMode(Focus.CONTINUOUS) }, // a double tap goes back to AF-C
+            onDoubleClick = adapter::resetFocusMode,
             // press, hold and slide: manual focus, to infinity on the left and to macro on the right
             onLongDrag = if (state.caps.manualFocus) adapter::stepFocus else null,
             dragStep = 7.dp,

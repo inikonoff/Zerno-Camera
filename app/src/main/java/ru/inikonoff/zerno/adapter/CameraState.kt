@@ -86,7 +86,7 @@ object Focus {
     const val MACRO = "focus_mode_macro"
     const val INFINITY = "focus_mode_infinity"
     const val MANUAL = "focus_mode_manual2"
-    val ORDER = listOf(CONTINUOUS, AUTO, MACRO, INFINITY, MANUAL)
+    val ORDER = listOf(AUTO, CONTINUOUS, MACRO, INFINITY, MANUAL)
 }
 
 /** What the currently open camera (and the engine on this device) can do. The UI hides whatever
@@ -198,7 +198,7 @@ data class UiState(
     val ratio: Ratio? = null,
     /** The photo resolution in use (width, height). */
     val pictureSize: Pair<Int, Int>? = null,
-    val focusMode: String = Focus.CONTINUOUS,
+    val focusMode: String = Focus.AUTO,
     /** A QR code currently (or very recently) seen by the camera, if any. */
     val qr: QrContent? = null,
     val zoom: Float = 1f,

@@ -937,6 +937,12 @@ class CameraAdapter(private val activity: MainActivity) {
         refreshPro()
     }
 
+    fun resetFocusMode() {
+        val modes = _state.value.caps.focusModes
+        val mode = listOf(Focus.AUTO, Focus.CONTINUOUS).firstOrNull { it in modes } ?: return
+        setFocusMode(mode)
+    }
+
     private fun applyMode(mode: Mode, detail: Detail, hdr: Hdr, persist: Boolean) {
         val old = _state.value.mode
         val editor = prefs.edit()
@@ -1081,7 +1087,7 @@ class CameraAdapter(private val activity: MainActivity) {
         _state.update {
             it.copy(
                 flash = preview.currentFlashValue ?: Flash.OFF,
-                focusMode = preview.currentFocusValue ?: Focus.CONTINUOUS,
+                focusMode = preview.currentFocusValue ?: Focus.AUTO,
                 ratio = size?.let { sz -> Ratio.entries.firstOrNull { r -> abs(sz.width.toDouble() / sz.height - r.value) < 0.02 } },
                 pictureSize = size?.let { sz -> sz.width to sz.height },
                 pro = it.pro.copy(
@@ -1427,7 +1433,7 @@ class CameraAdapter(private val activity: MainActivity) {
         ZernoHooks.suppressToastsFor(TOAST_QUIET_MS)
         val wasManual = preview.currentFocusValue == FOCUS_MANUAL
         if (distance == null) {
-            if (wasManual) setFocusMode(FOCUS_CONTINUOUS)
+            if (wasManual) resetFocusMode()
         } else {
             if (!wasManual) {
                 preview.updateFocus(FOCUS_MANUAL, true, false)
@@ -1644,7 +1650,6 @@ class CameraAdapter(private val activity: MainActivity) {
         private const val PEAKING_ON = "preference_focus_peaking_on"
         private const val PEAKING_OFF = "preference_focus_peaking_off"
         private const val FOCUS_MANUAL = "focus_mode_manual2"
-        private const val FOCUS_CONTINUOUS = "focus_mode_continuous_picture"
         const val WB_AUTO = "auto"
 
         /** The white balance presets offered, in display order (engine values). */

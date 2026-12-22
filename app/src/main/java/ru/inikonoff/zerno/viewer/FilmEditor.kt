@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -54,6 +55,7 @@ internal fun FilmEditor(
     onSaved: () -> Unit,
 ) {
     var profile by remember { mutableStateOf(FilmProfile.SOFT_LIGHT) }
+    var showMonochrome by remember { mutableStateOf(false) }
     var strength by remember { mutableIntStateOf(100) }
     var comparing by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
@@ -109,13 +111,28 @@ internal fun FilmEditor(
                 stringResource(if (comparing) R.string.zerno_film_original else R.string.zerno_film_compare),
                 style = TextStyle(color = Color.LightGray, fontSize = 12.sp),
             )
-            FilmProfile.entries.toList().chunked(2).forEach { pair ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(stringResource(R.string.zerno_film_color), !showMonochrome, Modifier.weight(1f)) {
+                    if (!saving && showMonochrome) {
+                        showMonochrome = false
+                        profile = FilmProfile.SOFT_LIGHT
+                    }
+                }
+                TextButton(stringResource(R.string.zerno_film_monochrome), showMonochrome, Modifier.weight(1f)) {
+                    if (!saving && !showMonochrome) {
+                        showMonochrome = true
+                        profile = FilmProfile.SILVER
+                    }
+                }
+            }
+            FilmProfile.entries.filter { it.isMonochrome == showMonochrome }.chunked(2).forEach { pair ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     pair.forEach { choice ->
                         TextButton(stringResource(choice.label), choice == profile, Modifier.weight(1f)) {
                             if (!saving) profile = choice
                         }
                     }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
             val strengthLabel = stringResource(R.string.zerno_film_strength, strength)
