@@ -58,7 +58,7 @@ internal enum class FilmProfile(
         if (mix == 0f) return
 
         val matteLift = (20f / 255f - shadowLift).coerceAtLeast(0f) * adjustments.matte / 100f
-        val highlightRollOff = highlightSoftness + 0.10f * adjustments.highlights / 100f
+        val highlightRollOff = 0.10f * adjustments.highlights / 100f
         val grainAmount = if (adjustments.grain < 0) {
             grain * (1f + adjustments.grain / 100f)
         } else {
@@ -72,10 +72,11 @@ internal enum class FilmProfile(
             val x = value / 255f
             val midtoneWeight = 4f * x * (1f - x)
             val tone = x + (contrast - 1f) * (x - 0.5f) * midtoneWeight +
-                shadowLift * (1f - x) * (1f - x) - highlightRollOff * x * x * x * x
+                shadowLift * (1f - x) * (1f - x) - highlightSoftness * x * x * x * x
             // Remap the preset's output toe so even a steep preset keeps its tone ordering.
             val toe = ((0.35f - tone) / (0.35f - shadowLift)).coerceIn(0f, 1f)
-            (tone + matteLift * toe * toe) * 255f
+            val shoulder = ((tone - 0.55f) / 0.45f).coerceIn(0f, 1f)
+            (tone + matteLift * toe * toe - highlightRollOff * shoulder * shoulder) * 255f
         }
         val glow = if (haloStrength > 0f) HighlightGlow(bitmap) else null
         // Use a fixed reference scale so the grain keeps roughly the same size in the preview and export.
