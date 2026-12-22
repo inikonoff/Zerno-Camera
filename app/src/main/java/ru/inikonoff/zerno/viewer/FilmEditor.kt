@@ -166,6 +166,7 @@ internal fun FilmEditor(
                 .windowInsetsPadding(WindowInsets.safeDrawing).padding(12.dp),
         ) {
             val landscape = maxWidth > maxHeight
+            val controlsMaxHeight = maxHeight * 0.55f
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
                     Modifier.fillMaxWidth(),
@@ -186,7 +187,7 @@ internal fun FilmEditor(
                 } else {
                     Box(Modifier.weight(1f).fillMaxWidth()) { photo() }
                     Column(
-                        Modifier.heightIn(max = maxHeight * 0.55f).verticalScroll(rememberScrollState()),
+                        Modifier.heightIn(max = controlsMaxHeight).verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) { controls() }
                 }
