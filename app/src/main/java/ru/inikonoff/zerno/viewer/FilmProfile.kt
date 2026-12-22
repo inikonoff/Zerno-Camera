@@ -14,9 +14,6 @@ internal enum class MonoFilter(val label: Int, val red: Float, val green: Float)
 internal data class FilmAdjustments(
     val strength: Int = 100,
     val matte: Int = 0,
-    val bokeh: Int = 0,
-    val highlights: Int = 0,
-    val grain: Int = 0,
     val monoFilter: MonoFilter = MonoFilter.NEUTRAL,
 )
 
@@ -55,17 +52,10 @@ internal enum class FilmProfile(
 
     /** Apply the same transform at preview and export resolution, with one row of scratch space. */
     fun apply(bitmap: Bitmap, adjustments: FilmAdjustments) {
-        Bokeh.apply(bitmap, adjustments.bokeh)
         val mix = adjustments.strength.coerceIn(0, 100) / 100f
         if (mix == 0f) return
 
         val matteLift = (20f / 255f - shadowLift).coerceAtLeast(0f) * adjustments.matte / 100f
-        val highlightRollOff = 0.10f * adjustments.highlights / 100f
-        val grainAmount = if (adjustments.grain < 0) {
-            grain * (1f + adjustments.grain / 100f)
-        } else {
-            grain + (16f - grain) * adjustments.grain / 100f
-        }
         val filter = adjustments.monoFilter.takeIf { isMonochrome && it != MonoFilter.NEUTRAL }
         val redWeight = filter?.red ?: monoRed
         val greenWeight = filter?.green ?: monoGreen
@@ -77,8 +67,7 @@ internal enum class FilmProfile(
                 shadowLift * (1f - x) * (1f - x) - highlightSoftness * x * x * x * x
             // Remap the preset's output toe so even a steep preset keeps its tone ordering.
             val toe = ((0.35f - tone) / (0.35f - shadowLift)).coerceIn(0f, 1f)
-            val shoulder = ((tone - 0.55f) / 0.45f).coerceIn(0f, 1f)
-            (tone + matteLift * toe * toe - highlightRollOff * shoulder * shoulder) * 255f
+            (tone + matteLift * toe * toe) * 255f
         }
         val glow = if (haloStrength > 0f) HighlightGlow(bitmap) else null
         // Use a fixed reference scale so the grain keeps roughly the same size in the preview and export.
@@ -93,8 +82,8 @@ internal enum class FilmProfile(
                 val blue = pixel and 255
                 val luminance = redWeight * red + greenWeight * green + blueWeight * blue
                 val level = luminance / 255f
-                val texture = if (grainAmount > 0f) {
-                    grainAmount * grainNoise((x * grainScale).toInt(), (y * grainScale).toInt()) *
+                val texture = if (grain > 0f) {
+                    grain * grainNoise((x * grainScale).toInt(), (y * grainScale).toInt()) *
                         (0.25f + 3f * level * (1f - level))
                 } else 0f
                 val tone = curve[luminance.roundToInt().coerceIn(0, 255)] + texture

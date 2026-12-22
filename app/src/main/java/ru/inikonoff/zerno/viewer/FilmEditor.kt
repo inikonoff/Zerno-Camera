@@ -137,20 +137,11 @@ internal fun FilmEditor(
                     if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
-            FilmSlider(R.string.zerno_film_strength, adjustments.strength, 0, !saving) {
+            FilmSlider(R.string.zerno_film_strength, adjustments.strength, !saving) {
                 adjustments = adjustments.copy(strength = it)
             }
-            FilmSlider(R.string.zerno_film_matte, adjustments.matte, 0, !saving) {
+            FilmSlider(R.string.zerno_film_matte, adjustments.matte, !saving) {
                 adjustments = adjustments.copy(matte = it)
-            }
-            FilmSlider(R.string.zerno_film_highlights, adjustments.highlights, 0, !saving) {
-                adjustments = adjustments.copy(highlights = it)
-            }
-            FilmSlider(R.string.zerno_film_bokeh, adjustments.bokeh, 0, !saving) {
-                adjustments = adjustments.copy(bokeh = it)
-            }
-            FilmSlider(R.string.zerno_film_grain, adjustments.grain, -100, !saving) {
-                adjustments = adjustments.copy(grain = it)
             }
             if (profile.isMonochrome) {
                 BasicText(stringResource(R.string.zerno_film_mono_filter), style = TextStyle(color = Color.White, fontSize = 13.sp))
@@ -230,17 +221,17 @@ internal fun FilmEditor(
 
 
 @Composable
-private fun FilmSlider(labelId: Int, value: Int, minimum: Int, enabled: Boolean, onChange: (Int) -> Unit) {
+private fun FilmSlider(labelId: Int, value: Int, enabled: Boolean, onChange: (Int) -> Unit) {
     val label = stringResource(labelId, value)
     val change by rememberUpdatedState(onChange)
     BasicText(label, style = TextStyle(color = Color.White, fontSize = 13.sp))
     AndroidView(
         factory = { context ->
             SeekBar(context).apply {
-                max = 100 - minimum
+                max = 100
                 setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                     override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
-                        if (fromUser) change(progress + minimum)
+                        if (fromUser) change(progress)
                     }
                     override fun onStartTrackingTouch(bar: SeekBar) {}
                     override fun onStopTrackingTouch(bar: SeekBar) {}
@@ -249,7 +240,7 @@ private fun FilmSlider(labelId: Int, value: Int, minimum: Int, enabled: Boolean,
         },
         modifier = Modifier.fillMaxWidth(),
         update = {
-            it.progress = value - minimum
+            it.progress = value
             it.isEnabled = enabled
             it.contentDescription = label
         },

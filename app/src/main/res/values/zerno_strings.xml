@@ -234,12 +234,9 @@
     <string name="zerno_film_soft_mono">Soft monochrome</string>
     <string name="zerno_film_deep_mono">Deep monochrome</string>
     <string name="zerno_film_matte">Matte %1$d%%</string>
-    <string name="zerno_film_highlights">Highlight softness %1$d%%</string>
-    <string name="zerno_film_grain">Grain adjustment %1$+d%%</string>
     <string name="zerno_film_mono_filter">Colour filter</string>
     <string name="zerno_film_filter_neutral">Neutral</string>
     <string name="zerno_film_filter_yellow">Yellow</string>
     <string name="zerno_film_filter_red">Red</string>
     <string name="zerno_film_filter_green">Green</string>
-    <string name="zerno_film_bokeh">Bokeh %1$d%%</string>
 </resources>
